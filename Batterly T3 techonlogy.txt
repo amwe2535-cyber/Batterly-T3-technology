@@ -1,0 +1,624 @@
+
+
+# ============================================================
+#  UART
+# ============================================================
+uart:
+  - id: bms_uart
+    tx_pin: GPIO17
+    rx_pin: GPIO16
+    baud_rate: 9600
+    data_bits: 8
+    parity: EVEN
+    stop_bits: 1
+
+# ============================================================
+#  Modbus
+# ============================================================
+modbus:
+  - id: bms_modbus
+    send_wait_time: 200ms
+
+modbus_controller:
+  - id: bms_pace
+    modbus_id: bms_modbus
+    address: 1
+    setup_priority: -10
+    update_interval: 15s
+    offline_skip_updates: 0
+
+# ============================================================
+#  SENSOR GROUP 1: สถานะแบตเตอรี่โดยรวม
+# ============================================================
+sensor:
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Battery Voltage"
+    address: 4
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Bus Voltage"
+    address: 5
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Battery Current"
+    address: 6
+    register_type: holding
+    value_type: S_WORD # เปลี่ยนเป็น S_WORD เพื่อรองรับค่าติดลบตอนจ่ายไฟ (Discharge)
+    unit_of_measurement: "A"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Bus Current"
+    address: 151
+    register_type: read
+    value_type: S_WORD # เปลี่ยนเป็น S_WORD เพื่อรองรับค่าติดลบตอนจ่ายไฟ
+    unit_of_measurement: "A"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Min Cell Voltage"
+    address: 7
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Max Cell Voltage"
+    address: 8
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Remaining Capacity"
+    address: 1
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Ah"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Full Capacity"
+    address: 2
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "Ah"
+    accuracy_decimals: 2
+    filters:
+      - multiply: 0.01
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "SOC"
+    address: 152
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+  
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "SOH"
+    address: 153
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Battery Cycles"
+    address: 154
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "cycles"
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Battery ID"
+    address: 49
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Discharge COP"
+    address: 50
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Environment"
+    address: 130
+    register_type: read
+    value_type: S_WORD # เปลี่ยนเป็น S_WORD เพื่อรองรับกรณีอุณหภูมิติดลบ
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+# ============================================================
+#  SENSOR GROUP 2: แรงดันแต่ละเซลล์ (Cell Volt 1-15 แปลงค่าเป็น โวลต์)
+# ============================================================
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 1"
+    address: 132
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 2"
+    address: 133
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 3"
+    address: 134
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 4"
+    address: 135
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 5"
+    address: 136
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 6"
+    address: 137
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 7"
+    address: 138
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 8"
+    address: 139
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 9"
+    address: 140
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 10"
+    address: 141
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 11"
+    address: 142
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 12"
+    address: 143
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 13"
+    address: 144
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 14"
+    address: 145
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Cell Voltage 15"
+    address: 146
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001
+
+# ============================================================
+#  SENSOR GROUP 3: อุณหภูมิแต่ละเซลล์ (Temp Cell 1-7 พร้อมตัวเติมเต็มส่วนที่ตัดไป)
+# ============================================================
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 1"
+    address: 147
+    register_type: read
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 2"
+    address: 148
+    register_type: read
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 3"
+    address: 149
+    register_type: read
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 4"
+    address: 150
+    register_type: read
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 5"
+    address: 10
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 6"
+    address: 11
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Temperature Cell 7"
+    address: 19
+    register_type: holding
+    value_type: S_WORD   # แก้ไขคีย์ที่ขาดหายไปตัวสุดท้ายให้สมบูรณ์ (เดิมค้างไว้ที่ U_WO)
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+
+# ============================================================
+#  SENSOR GROUP 4: ค่าที่ไม่ทราบ / Scan (เผื่อไว้)
+# ============================================================
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 0"
+    address: 0
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 3"
+    address: 3
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 9"
+    address: 9
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 17"
+    address: 17
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 18"
+    address: 18
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 44"
+    address: 44
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 45"
+    address: 45
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 46"
+    address: 46
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 47"
+    address: 47
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 48"
+    address: 48
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 51"
+    address: 51
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 60"
+    address: 60
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 61"
+    address: 61
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 62"
+    address: 62
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 128"
+    address: 128
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 129"
+    address: 129
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 131"
+    address: 131
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 155"
+    address: 155
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 156"
+    address: 156
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+  
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 157"
+    address: 157
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+    
+  - platform: modbus_controller
+    modbus_controller_id: bms_pace
+    name: "Scan 158"
+    address: 158
+    register_type: read
+    value_type: U_WORD
+    unit_of_measurement: ""
+    accuracy_decimals: 0
+
+
+
+
